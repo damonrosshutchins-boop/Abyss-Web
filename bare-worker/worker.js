@@ -16,6 +16,10 @@ const BARE_PATH = /^\/v([23])(\/.*)?$/;
 const SPLIT_HEADER_SIZE = 3000;
 const EMPTY_STATUS = new Set([101, 204, 205, 304]);
 const META_TTL_MS = 30_000;
+const BARE_HEADER_CHUNKS = Array.from(
+  { length: 32 },
+  (_, index) => `x-bare-headers-${index}`
+);
 
 const CORS = {
   "access-control-allow-origin": "*",
@@ -33,14 +37,7 @@ const CORS = {
     "x-bare-id",
     "x-bare-proxy-ip",
     "x-bare-proxy-port",
-    "x-bare-headers-0",
-    "x-bare-headers-1",
-    "x-bare-headers-2",
-    "x-bare-headers-3",
-    "x-bare-headers-4",
-    "x-bare-headers-5",
-    "x-bare-headers-6",
-    "x-bare-headers-7",
+    ...BARE_HEADER_CHUNKS,
     "content-type",
     "accept",
     "accept-language",
@@ -50,14 +47,7 @@ const CORS = {
     "x-bare-status",
     "x-bare-status-text",
     "x-bare-headers",
-    "x-bare-headers-0",
-    "x-bare-headers-1",
-    "x-bare-headers-2",
-    "x-bare-headers-3",
-    "x-bare-headers-4",
-    "x-bare-headers-5",
-    "x-bare-headers-6",
-    "x-bare-headers-7",
+    ...BARE_HEADER_CHUNKS,
   ].join(", "),
   "access-control-max-age": "86400",
 };

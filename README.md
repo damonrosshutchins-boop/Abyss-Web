@@ -45,6 +45,8 @@ npx wrangler deploy
 
 Then set `REMOTE_BARE` in `static/config.js` to the Worker URL. This repository currently uses `https://abyss-bare.damonrosshutchins.workers.dev/`.
 
+The Worker is a public proxy by design: anyone who knows its URL can route traffic through it. If that is not acceptable, add a Cloudflare rate limit or an origin/token check before relying on it for a high-traffic deployment.
+
 ### Server Deployment
 
 You must run these commands on your server:  
