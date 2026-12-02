@@ -41,6 +41,8 @@ async function ensureWorker() {
   }
 }
 
+ensureWorker();
+
 document.addEventListener("DOMContentLoaded", async function () {
   await ensureWorker();
 });
