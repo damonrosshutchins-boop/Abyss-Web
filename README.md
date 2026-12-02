@@ -26,8 +26,24 @@
 
 ## Deployment
 
-> [!IMPORTANT]
-> You **cannot** deploy to static web hosts, including Netlify, Cloudflare Pages, and GitHub Pages.
+### GitHub Pages
+
+This repository includes a GitHub Actions workflow (`.github/workflows/pages.yml`) that publishes the static frontend to GitHub Pages. In the repository settings, set **Pages → Build and deployment → Source** to **GitHub Actions**. The workflow publishes:
+
+- `static/` as the site
+- `services/uv/` as `/class/`
+- `services/dynamic/` as `/work/`
+
+The frontend derives its base path at runtime, so it works from a project page such as `https://damonrosshutchins-boop.github.io/Abyss-Web/` without changing asset paths.
+
+GitHub Pages cannot run the Node server or a Bare transport. The static frontend therefore connects to the Cloudflare Worker in `bare-worker/`, which implements Bare v2 for Ultraviolet and Bare v3 for Dynamic, including HTTP and WebSocket proxying. Deploy it with:
+
+```sh
+cd bare-worker
+npx wrangler deploy
+```
+
+Then set `REMOTE_BARE` in `static/config.js` to the Worker URL. This repository currently uses `https://abyss-bare.damonrosshutchins.workers.dev/`.
 
 ### Server Deployment
 

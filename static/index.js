@@ -1,3 +1,6 @@
+const ABYSS_BASE = self.__ABYSS_BASE__ || "/";
+const DYNAMIC_PREFIX = ABYSS_BASE + "classes/english/";
+
 const isMobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
 
 if (isMobile) {
@@ -10,17 +13,36 @@ var darkTheme = new Theme(document.getElementById("default-theme"), "Moon"); // 
 tHs.addTheme(darkTheme);
 tHs.setActiveTheme(darkTheme);
 
-let workerLoaded;
+let workerPromise;
 
-async function worker() {
-  return await navigator.serviceWorker.register("/sw.js", {
-    scope: "/classes",
-  });
+function worker() {
+  if (!workerPromise) {
+    workerPromise = navigator.serviceWorker
+      .register(ABYSS_BASE + "sw.js", {
+        scope: ABYSS_BASE + "classes/",
+      })
+      .catch((error) => {
+        workerPromise = null;
+        throw error;
+      });
+  }
+  return workerPromise;
+}
+
+async function ensureWorker() {
+  try {
+    const registration = await worker();
+    const deadline = Date.now() + 5000;
+    while (!registration.active && Date.now() < deadline) {
+      await new Promise((resolve) => setTimeout(resolve, 50));
+    }
+  } catch (error) {
+    console.error("Abyss: service worker registration failed", error);
+  }
 }
 
 document.addEventListener("DOMContentLoaded", async function () {
-  await worker();
-  workerLoaded = true;
+  await ensureWorker();
 });
 
 function prependHttps(url) {
@@ -431,7 +453,7 @@ function addDropElem(name) {
 }
 
 async function getThemes() {
-  await fetch("/assets/themes.json")
+  await fetch(ABYSS_BASE + "assets/themes.json")
     .then((res) => res.json())
     .then((json) => {
       for (var theme = 0; theme < json.length; theme++) {
@@ -629,6 +651,9 @@ const runService = async (url, override, overrideadrbar) => {
           adrbarInputElement.placeholder = overrideadrbar;
         }
       }
+      if (!override) {
+        await ensureWorker();
+      }
       const iframe = document.createElement("iframe");
       // iframe.src =
       //   "/service/route?url=" +
@@ -638,10 +663,10 @@ const runService = async (url, override, overrideadrbar) => {
       } else {
         switch (chosenBackend) {
           case "uv":
-            iframe.src = "/classes/math/" + __uv$config.encodeUrl(url);
+            iframe.src = __uv$config.prefix + __uv$config.encodeUrl(url);
             break;
           case "dynamic":
-            iframe.src = "/classes/english/route?url=" + encodeURIComponent(url);
+            iframe.src = DYNAMIC_PREFIX + "route?url=" + encodeURIComponent(url);
             break;
           default:
             iframe.src = __uv$config.prefix + __uv$config.encodeUrl(url);
@@ -678,11 +703,11 @@ setInterval(() => {
   activeTab.getConnectedElement().querySelector("span").innerText =
     getTabTitle() || "Website";
   try {if (localStorage.getItem("backend") == 'uv' ||  localStorage.getItem("backend") == null ) {
-    var extractedPart = activeTab.findFirstIFrame().contentDocument.location.href.substring(activeTab.findFirstIFrame().contentDocument.location.href.indexOf("/classes/math/") + "/classes/math/".length);
+    var extractedPart = activeTab.findFirstIFrame().contentDocument.location.href.substring(activeTab.findFirstIFrame().contentDocument.location.href.indexOf(__uv$config.prefix) + __uv$config.prefix.length);
     document.querySelector("#adrbar").placeholder = decodeUrl(extractedPart);
     activeTab.getConnectedElement().querySelector("#tabFavicon").src = "https://t0.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=" + decodeUrl(extractedPart) + "&size=128";
   } else if (localStorage.getItem("backend") == 'dynamic') {
-    var extractedPart = activeTab.findFirstIFrame().contentDocument.location.href.substring(activeTab.findFirstIFrame().contentDocument.location.href.indexOf("/classes/english/") + "/classes/english/".length);
+    var extractedPart = activeTab.findFirstIFrame().contentDocument.location.href.substring(activeTab.findFirstIFrame().contentDocument.location.href.indexOf(DYNAMIC_PREFIX) + DYNAMIC_PREFIX.length);
     document.querySelector("#adrbar").placeholder = decodeUrl(extractedPart);
     activeTab.getConnectedElement().querySelector("#tabFavicon").src = "https://t0.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=" + decodeUrl(extractedPart) + "&size=128";
   }} catch (e) {}
@@ -708,7 +733,6 @@ const createNewTab = () => {
       e.preventDefault();
       if (ts.activeTab.getTabElement().querySelector('#adrbar2').value === "") return;
       runService(ts.activeTab.getTabElement().querySelector('#adrbar2').value);
-      ts.activeTab.getTabElement().querySelector('#adrbar2').value;
     }
   });
 };
@@ -1004,9 +1028,9 @@ function resetTab() {
 
 function bookmark() {
   if (localStorage.getItem("backend") == 'uv' ||  localStorage.getItem("backend") == null ) {
-    var url = "/classes/math/" + __uv$config.encodeUrl(document.getElementById('adrbar').placeholder);
+    var url = __uv$config.prefix + __uv$config.encodeUrl(document.getElementById('adrbar').placeholder);
   } else if (localStorage.getItem("backend") == 'dynamic') {
-    var url =  "/classes/english/" + encodeURIComponent(document.getElementById('adrbar').placeholder);
+    var url =  DYNAMIC_PREFIX + encodeURIComponent(document.getElementById('adrbar').placeholder);
   }
   if (ts.getActiveTab() != null) {
     if (ts.getActiveTab().findFirstIFrame() != null) {

@@ -1,12 +1,16 @@
 /*global Ultraviolet*/
-self.__uv$config = {
-    prefix: '/classes/math/',
-    bare: '/bare/',
+(function () {
+  var base = self.__ABYSS_BASE__ || "/";
+
+  self.__uv$config = {
+    prefix: base + "classes/math/",
+    bare: self.__ABYSS_BARE__ || base + "bare/",
     encodeUrl: Ultraviolet.codec.xor.encode,
     decodeUrl: Ultraviolet.codec.xor.decode,
-    handler: '/class/uv.handler.js',
-    client: '/class/uv.client.js',
-    bundle: '/class/uv.bundle.js',
-    config: '/class/uv.config.js',
-    sw: '/class/uv.sw.js',
-};
+    handler: base + "class/uv.handler.js",
+    client: base + "class/uv.client.js",
+    bundle: base + "class/uv.bundle.js",
+    config: base + "class/uv.config.js",
+    sw: base + "class/uv.sw.js",
+  };
+})();
