@@ -68,7 +68,7 @@ const FORBIDDEN_REQUEST_HEADERS = new Set([
 ]);
 
 const DEFAULT_FORWARD_HEADERS = ["accept-encoding", "accept-language"];
-const DEFAULT_PASS_HEADERS = ["last-modified"];
+const DEFAULT_PASS_HEADERS = ["content-type", "last-modified"];
 const CACHE_FORWARD_HEADERS = [
   "if-modified-since",
   "if-none-match",

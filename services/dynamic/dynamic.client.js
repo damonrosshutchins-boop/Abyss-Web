@@ -36,3 +36,49 @@ cookie/index.js:
    *)
 */
 //# sourceMappingURL=dynamic.client.js.map
+
+/* Abyss: route Web/Shared Workers through the Dynamic proxy. */
+(function () {
+  if (typeof window === "undefined" || typeof Worker === "undefined") return;
+  var cfg = self.__dynamic$config;
+  var dyn = self.__dynamic;
+  if (!cfg || !dyn || !dyn.encoding || !cfg.prefix) return;
+
+  function proxy(url) {
+    if (typeof url !== "string") {
+      if (url instanceof URL) url = url.href;
+      else return url;
+    }
+    if (/^(blob:|data:|about:)/i.test(url)) return url;
+
+    var absolute;
+    try {
+      absolute = new URL(url, document.baseURI).href;
+    } catch (e) {
+      return url;
+    }
+
+    if (absolute.indexOf(location.origin + cfg.prefix) === 0) return absolute;
+    if (cfg.assets && cfg.assets.prefix && absolute.indexOf(location.origin + cfg.assets.prefix) === 0) return absolute;
+
+    return location.origin + cfg.prefix + dyn.encoding.encode(absolute);
+  }
+
+  function wrap(Native) {
+    function Proxied(url, options) {
+      return new Native(proxy(url), options);
+    }
+    Proxied.prototype = Native.prototype;
+    return Proxied;
+  }
+
+  try {
+    window.Worker = wrap(window.Worker);
+  } catch (e) {}
+
+  if (typeof window.SharedWorker !== "undefined") {
+    try {
+      window.SharedWorker = wrap(window.SharedWorker);
+    } catch (e) {}
+  }
+})();
