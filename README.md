@@ -47,6 +47,8 @@ Then set `REMOTE_BARE` in `static/config.js` to the Worker URL. This repository 
 
 The Worker is a public proxy by design: anyone who knows its URL can route traffic through it. If that is not acceptable, add a Cloudflare rate limit or an origin/token check before relying on it for a high-traffic deployment.
 
+Dynamic is experimental. It handles the tested HTML, CSS, script and Web Worker paths, but some sites create absolute third-party resources in ways that still bypass the proxy. Use Ultraviolet when compatibility matters most.
+
 ### Server Deployment
 
 You must run these commands on your server:  

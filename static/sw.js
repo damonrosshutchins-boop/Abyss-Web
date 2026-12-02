@@ -24,7 +24,7 @@ async function redirectDynamicAsset(event) {
     !relative ||
     relative === "route" ||
     relative.startsWith("caches/") ||
-    relative.includes("%")
+    /%2f/i.test(relative)
   ) {
     return null;
   }

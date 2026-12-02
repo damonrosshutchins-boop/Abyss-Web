@@ -30,6 +30,7 @@ jobs:
           cp -R static/. _site/
           cp -R services/uv/. _site/class/
           cp -R services/dynamic/. _site/work/
+          find _site -name '*.map' -delete
           touch _site/.nojekyll
 
       - name: Configure Pages
