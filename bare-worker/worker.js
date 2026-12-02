@@ -78,11 +78,7 @@ const FORBIDDEN_REQUEST_HEADERS = new Set([
 ]);
 
 const DEFAULT_FORWARD_HEADERS = ["accept-encoding", "accept-language"];
-const DEFAULT_PASS_HEADERS = [
-  "content-encoding",
-  "content-length",
-  "last-modified",
-];
+const DEFAULT_PASS_HEADERS = ["last-modified"];
 const CACHE_FORWARD_HEADERS = [
   "if-modified-since",
   "if-none-match",
@@ -222,6 +218,7 @@ function responseHeaderObject(response) {
   for (const [name, value] of response.headers) {
     const key = name.toLowerCase();
     if (
+      key === "content-encoding" ||
       key === "content-length" ||
       key === "connection" ||
       key === "transfer-encoding" ||
@@ -376,6 +373,7 @@ async function tunnelHttpV2(request) {
 
   const init = requestInit(request);
   init.headers = targetHeadersFrom(bareHeaders, forwardHeaders, request);
+  init.headers.set("accept-encoding", "identity");
 
   let response;
   try {
@@ -431,6 +429,7 @@ async function tunnelHttpV3(request) {
 
   const init = requestInit(request);
   init.headers = targetHeadersFrom(bareHeaders, forwardHeaders, request);
+  init.headers.set("accept-encoding", "identity");
 
   let response;
   try {
@@ -500,6 +499,10 @@ async function webSocketMetaV2(request) {
   }
 
   const meta = await getMetadata(id);
+  if (!meta || meta.v !== 2) {
+    await deleteMetadata(id);
+    return bareError(400, "MISSING_BARE_HEADER", "Unknown WebSocket metadata.");
+  }
   await deleteMetadata(id);
 
   const headers = new Headers(CORS);
@@ -507,7 +510,7 @@ async function webSocketMetaV2(request) {
   headers.set("x-bare-status-text", "Switching Protocols");
   headers.set(
     "x-bare-headers",
-    JSON.stringify(meta?.response?.headers || {})
+    JSON.stringify(meta.response?.headers || {})
   );
   return new Response(null, { status: 200, headers });
 }

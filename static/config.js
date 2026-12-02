@@ -11,8 +11,9 @@
   var localHost = /^(localhost|127\.0\.0\.1|\[::1\])$/i.test(
     self.location.hostname
   );
+  var nodeHost = self.__ABYSS_NODE__ === true;
   var REMOTE_BARE = "https://abyss-bare.damonrosshutchins.workers.dev/";
 
   self.__ABYSS_BASE__ = base;
-  self.__ABYSS_BARE__ = localHost ? base + "bare/" : REMOTE_BARE;
+  self.__ABYSS_BARE__ = nodeHost || localHost ? base + "bare/" : REMOTE_BARE;
 })();

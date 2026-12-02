@@ -4,6 +4,7 @@ import express from "express";
 import http from "http";
 import { dirname, join } from "path";
 import { hostname } from "node:os";
+import { readFileSync } from "node:fs";
 import { fileURLToPath } from "url";
 import compression from 'compression';
 import chalk from 'chalk';
@@ -21,6 +22,16 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
 
 app.use(compression());
+
+// Let the client choose the local Bare server on any hostname when the page is
+// served by this Node app, not just on loopback.
+const clientConfig = readFileSync(join(__dirname, "static", "config.js"), "utf8");
+app.get("/config.js", (req, res) => {
+  res
+    .type("application/javascript")
+    .send(`self.__ABYSS_NODE__ = true;\n${clientConfig}`);
+});
+
 app.use(express.static(__dirname + "/static/"));
 app.use("/class/", express.static(__dirname + "/services/uv/"));
 app.use("/work/", express.static(__dirname + "/services/dynamic/"));

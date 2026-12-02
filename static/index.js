@@ -444,34 +444,6 @@ if (localStorage.getItem("favicon")) {
   document.getElementsByTagName("head")[0].appendChild(link);
 }
 
-function addDropElem(name) {
-  var select = document.getElementById("themeSelect");
-  var option = document.createElement("option");
-  option.value = name;
-  option.innerText = name;
-  select.appendChild(option);
-}
-
-async function getThemes() {
-  await fetch(ABYSS_BASE + "assets/themes.json")
-    .then((res) => res.json())
-    .then((json) => {
-      for (var theme = 0; theme < json.length; theme++) {
-        var themeName = json[theme].name;
-        var themeURL = json[theme].url;
-        console.log(
-          "%cDEV:%c Found %c" + themeName + " %c" + themeURL,
-          "font-weight: bold",
-          "font-weight: normal",
-          "font-weight: bold",
-          "font-weight: normal"
-        );
-        tHs.addTheme(new Theme(themeURL, themeName));
-        addDropElem(themeName);
-      }
-    });
-}
-
 const openNewtab = () => {
   ts.setActiveTab(ts.addTab(new Tab()));
 };
@@ -744,7 +716,6 @@ document.getElementById("adrbar").addEventListener("keydown", function (e) {
     e.preventDefault();
     if (document.getElementById("adrbar").value === "") return;
     runService(document.getElementById("adrbar").value);
-    document.getElementById("adrbar").value;
   }
 });
 
@@ -866,7 +837,7 @@ function addDropElem(name) {
 }
 
 function getThemes() {
-  fetch("assets/themes.json")
+  fetch(ABYSS_BASE + "assets/themes.json")
     .then((res) => res.json())
     .then((json) => {
       for (var theme = 0; theme < json.length; theme++) {
